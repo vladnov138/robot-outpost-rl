@@ -38,7 +38,19 @@ python train.py --seed 7 --output runs/s7
 python validation.py runs/s7/checkpoint.pt
 ```
 
-Обучение сохраняет финальные веса и `training.csv`. Каждые 10 000 шагов агент без исследования проходит 50 фиксированных эпизодов с сидами 100000–100049. `validation.py` принимает веса Nature CNN и оценивает их на 500 других фиксированных эпизодах с сидами 200000–200499. Финальный чекпоинт Nature CNN с сидом обучения 7 набрал на этих эпизодах **44,07/100**, с 0 эпизодов из 500 на максимуме.
+Для запуска на NVIDIA GPU активируйте окружение Conda `robot-outpost` и установите в него сборку PyTorch с CUDA. Команды ниже подходят для Windows и Linux с драйвером, поддерживающим CUDA 13.0. Для других версий используйте [инструкции PyTorch](https://pytorch.org/get-started/locally/).
+
+```bash
+conda activate robot-outpost
+python -m pip install --force-reinstall torch --index-url https://download.pytorch.org/whl/cu130
+python -c "import sys, torch; print(sys.executable); print(torch.__version__, torch.cuda.is_available())"
+python train.py --device cuda --seed 7 --output runs/s7-cuda
+python validation.py runs/s7-cuda/checkpoint.pt --device cuda
+```
+
+Команда проверки должна показать путь к Python в `robot-outpost` и значение `True`. По умолчанию `--device auto` выбирает CUDA, затем MPS при наличии, затем CPU. `--device cuda` завершает запуск с ошибкой, если GPU недоступен через PyTorch. Для запуска на процессоре укажите `--device cpu`. Оба скрипта печатают выбранное устройство. Симуляция и отрисовка кадров выполняются на CPU.
+
+Обучение сохраняет финальные веса и `training.csv`. Каждые 10 000 шагов агент без исследования проходит 50 фиксированных эпизодов с сидами 100000–100049. `validation.py` оценивает чекпоинт текущей модели на 500 других фиксированных эпизодах с сидами 200000–200499. Финальный чекпоинт бейзлайна Nature CNN с сидом обучения 7 набрал на этих эпизодах **44,07/100**, с 0 эпизодов из 500 на максимуме.
 
 Реализация опирается на [CleanRL dqn_atari.py, коммит fe8d8a0](https://github.com/vwxyzjn/cleanrl/blob/fe8d8a03c41a7ef5b523e2e354bd01c363e786bb/cleanrl/dqn_atari.py). Используются три свёртки Nature CNN с полносвязным слоем на 512 нейронов, ε-жадный выбор действий, буфер опыта, целевая сеть и MSE для ошибки Беллмана. Для этой среды изменены размер входа, размер буфера и расписание обучения. Лицензия исходника находится в `LICENSE-CleanRL`.
 
