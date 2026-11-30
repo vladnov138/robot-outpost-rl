@@ -528,7 +528,7 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--total-steps", type=int, choices=range(1, 100001),
                         metavar="1..100000", default=100000)
-    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--output", type=Path, help="Run directory (default: runs/<agent>, or runs/baseline for Nature)")
     parser.add_argument("--learning-rate", type=float, default=0.0000625, help="Rainbow and IQN")
     parser.add_argument("--gamma", type=float, default=0.99, help="Rainbow and IQN")
     parser.add_argument("--n-step", type=int, default=3, help="Rainbow and IQN return horizon")
@@ -537,4 +537,8 @@ if __name__ == "__main__":
     parser.add_argument("--learning-starts", type=int, default=1000, help="Rainbow and IQN, included in budget")
     parser.add_argument("--train-frequency", type=int, default=4, help="Rainbow and IQN, environment steps/update")
     args = parser.parse_args()
+    if args.lane_augmentation and args.agent not in ("iqn", "rainbow"):
+        parser.error("--lane-augmentation is supported only by full-resolution Rainbow and IQN")
+    if args.output is None:
+        args.output = Path("runs") / ("baseline" if args.agent == "nature" else args.agent)
     train(args)
