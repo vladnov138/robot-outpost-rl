@@ -1,0 +1,4 @@
+variant,training_seed,quantile_low,quantile_high,lane_views,mean_return,wins
+lanes,1,0.75,1.0,True,38.276,0
+lanes,2,0.75,1.0,True,37.68,0
+lanes,3,0.75,1.0,True,38.088,0

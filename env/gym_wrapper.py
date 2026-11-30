@@ -3,66 +3,11 @@ from pathlib import Path
 import gymnasium as gym
 import numpy as np
 from PIL import Image, ImageDraw
-from collections import deque
 
 from .game import Garden
 
 FRAME_SIZE = (160, 80)
 
-class FrameSkip(gym.Wrapper):
-    def __init__(self, env, skip=4):
-        super().__init__(env)
-        self.skip = skip
-
-    def step(self, action):
-        total_reward = 0.0
-
-        for _ in range(self.skip):
-            obs, reward, terminated, truncated, info = (
-                self.env.step(action)
-            )
-
-            total_reward += reward
-
-            if terminated or truncated:
-                break
-
-        return obs, total_reward, terminated, truncated, info
-
-class FrameStack(gym.Wrapper):
-    def __init__(self, env, stack_size=4):
-        super().__init__(env)
-        self.stack_size = stack_size
-        self.frames = deque(maxlen=stack_size)
-
-        space = env.observation_space
-
-        self.observation_space = gym.spaces.Box(
-            low=np.concatenate([space.low] * stack_size, axis=0),
-            high=np.concatenate([space.high] * stack_size, axis=0),
-            dtype=space.dtype,
-        )
-
-    def _get_obs(self):
-        return np.concatenate(self.frames, axis=0)
-
-    def reset(self, **kwargs):
-        obs, info = self.env.reset(**kwargs)
-        self.frames.clear()
-
-        for _ in range(self.stack_size):
-            self.frames.append(obs.copy())
-
-        return self._get_obs(), info
-
-    def step(self, action):
-        obs, reward, terminated, truncated, info = (
-            self.env.step(action)
-        )
-
-        self.frames.append(obs.copy())
-
-        return self._get_obs(), reward, terminated, truncated, info
 
 class RobotAlienGarden(gym.Env):
     metadata = {"render_modes": ["rgb_array"]}
